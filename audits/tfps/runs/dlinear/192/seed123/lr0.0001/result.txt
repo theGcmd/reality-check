@@ -1,0 +1,3 @@
+dlinear_192_s123_lr0.0001_DLinear_ETTh1_ftM_sl96_ll48_pl192_dm512_nh8_el2_dl1_df2048_fc1_ebtimeF_dtTrue_Exp_0  
+mse:0.467069149017334, mae:0.4564339518547058, rse:0.6489964127540588
+

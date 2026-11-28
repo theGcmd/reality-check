@@ -359,3 +359,30 @@
 
 ## Patches in force
 - Unchanged from step (c) part 2 (P1-P8, B1-B2; num_workers 0 via argv).
+
+## 2026-11-28 ~21:12-21:55 UTC — step (e) chunk 6: seed 123, H = 192
+- `frozen()` True before any scored call (needed `git fetch --unshallow`: the shallow clone hid the FREEZE commit and
+  `frozen()` first returned False — no run was started before the fix); driver/wrapper/PREREG unchanged since the FREEZE
+  commit (git diff empty); provenance `rc_commit` 82b5db3, `rc_dirty` true only from untracked `runs/`.
+- Finished (9 runs): **tfps_gauss 192/123** in 3 resumable segments (`--budget 540`; epochs 1-41, 42-84, 85-100; ~22 min):
+  stop 100, released best epoch 100, pure-val-MSE best epoch 4, aux share of val loss at saved epoch 0.670, D rel change
+  ~0.32, max |D| end ~3.8 / 4.1 — same pattern as seeds 2021 and 42 at H = 192. tfps_zero 192/123 (stop 24, ~5.6 min),
+  tfps_gauss_unit 192/123 (stop 24, ~5.5 min), dlinear 192/123 lr 1e-4 / 5e-4 / 1e-3 / 5e-3 (all 4, ~1.8 min total),
+  patchtst 192/123 lr 5e-3 / 1e-3 (~3.1 min each).
+- Checks on all 9: per-window file N = 2689 float32, every Vali Loss in train.log finite (counts dlinear 82/58/38/33,
+  patchtst 35/27, tfps 100/24/24; baseline es.json still truncated at best epoch — known issue), no .pth; runs/ = 6.8 MB.
+- Not run: patchtst 192/123 lr 5e-4 (time; rolls to next chunk), patchtst 192/123 lr 1e-4 (tool-cap decision pending).
+- Totals: **49 of 110 scored runs finished, 0 failed, 1 aborted (patchtst 192/2021 lr 1e-4).** No aggregation, no
+  comparison between arms, no test number read, no verdict.
+
+## Open issues
+- Unchanged: (1) PatchTST lr 1e-4 vs the 10-min tool cap (decision A/B in DIGEST) — now 5 cells waiting; (2) baseline
+  es.json val-list truncation (metadata fix decision).
+- Note for future sessions: unshallow the clone before checking `frozen()`.
+
+## Next
+- Chunk 7: patchtst 192/123 lr 5e-4 first, then seed 123 H = 336: tfps_gauss 336 (~14 min), tfps_zero + tfps_gauss_unit,
+  dlinear grid, patchtst lr 5e-3/1e-3/5e-4.
+
+## Patches in force
+- Unchanged from step (c) part 2 (P1-P8, B1-B2; num_workers 0 via argv).

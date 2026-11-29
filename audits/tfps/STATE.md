@@ -413,3 +413,28 @@
 
 ## Patches in force
 - Unchanged from step (c) part 2 (P1-P8, B1-B2; num_workers 0 via argv).
+
+## 2026-11-29 ~03:12-04:01 UTC — step (e) chunk 8: seed 456, H = 192
+- `frozen()` True before any scored call (clone unshallowed first); driver/wrapper/PREREG unchanged since the FREEZE commit
+  (git diff empty); provenance `rc_commit` f7bdfdb, `rc_dirty` true only from untracked `runs/`.
+- Finished (10 runs): **tfps_gauss 192/456** in 3 resumable segments (`--budget 540`; epochs 1-39, 40-79, 80-100; ~23 min):
+  stop 100, released best epoch 97, pure-val-MSE best epoch 4, aux share of val loss at saved epoch 0.665, D rel change
+  ~0.32, max |D| end ~3.9 / 3.8 — same pattern as seeds 2021 / 42 / 123 at H = 192. tfps_zero 192/456 (stop 24, ~6 min),
+  tfps_gauss_unit 192/456 (stop 24, ~6 min), dlinear 192/456 lr 1e-4 / 5e-4 / 1e-3 / 5e-3 (all 4, ~2 min), patchtst
+  192/456 lr 5e-3 / 1e-3 / 5e-4 (~2.8 / 2.8 / 2.7 min).
+- Checks on all 10: per-window file N = 2689 float32, every Vali Loss in train.log finite (counts dlinear 100/72/45/45,
+  patchtst 31/26/29, tfps 100/24/24; baseline es.json still truncated at best epoch — known issue), no .pth; runs/ = 9.6 MB.
+- Not run: patchtst 192/456 lr 1e-4 (tool-cap decision pending).
+- Totals: **70 of 110 scored runs finished, 0 failed, 1 aborted (patchtst 192/2021 lr 1e-4).** No aggregation, no
+  comparison between arms, no test number read, no verdict.
+
+## Open issues
+- Unchanged: (1) PatchTST lr 1e-4 vs the 10-min tool cap (decision A/B in DIGEST) — now 7 cells waiting; (2) baseline
+  es.json val-list truncation (metadata fix decision).
+
+## Next
+- Chunk 9: seed 456, H = 336: tfps_gauss 336 (~14-16 min), tfps_zero + tfps_gauss_unit, dlinear grid, patchtst
+  lr 5e-3/1e-3/5e-4.
+
+## Patches in force
+- Unchanged from step (c) part 2 (P1-P8, B1-B2; num_workers 0 via argv).

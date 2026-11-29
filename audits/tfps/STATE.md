@@ -466,3 +466,30 @@
 
 ## Patches in force
 - Unchanged from step (c) part 2 (P1-P8, B1-B2; num_workers 0 via argv).
+
+## 2026-11-29 ~09:12-10:05 UTC — step (e) chunk 10: seed 7, H = 192
+- `frozen()` True before any scored call (clone unshallowed first); driver/wrapper/PREREG unchanged since the FREEZE commit
+  (git diff empty); provenance `rc_commit` 66831c3, `rc_dirty` true only from untracked `runs/`.
+- Finished (10 runs): **tfps_gauss 192/7** in 3 resumable segments (`--budget 540`; epochs 1-38, 39-76, 77-100; ~25 min):
+  stop 100, released best epoch 92, pure-val-MSE best epoch 3, aux share of val loss at the released-best epoch 0.673
+  ((val_loss − val_mse)/val_loss from epochs.json), D Frobenius norm ~112 → ~86 (time / freq) — same pattern as seeds
+  2021 / 42 / 123 / 456 at H = 192. tfps_zero 192/7 (stop 23, ~6 min), tfps_gauss_unit 192/7 (stop 23, ~6 min), dlinear
+  192/7 lr 1e-4 / 5e-4 / 1e-3 / 5e-3 (all 4, ~2 min), patchtst 192/7 lr 5e-3 / 1e-3 / 5e-4 (~2.5 / 4.3 / 5 min).
+- Checks on all 10: per-window file N = 2689 float32, every Vali Loss in train.log finite (counts dlinear 95/42/42/35,
+  patchtst 24/44/46 for lr 5e-3/1e-3/5e-4, tfps 100/23/23; baseline es.json still truncated at best epoch — known issue),
+  no .pth; runs/ = 13 MB.
+- Not run: patchtst 192/7 lr 1e-4 (tool-cap decision pending).
+- Totals: **90 of 110 scored runs finished, 0 failed, 1 aborted (patchtst 192/2021 lr 1e-4).** No aggregation, no
+  comparison between arms, no test number read, no verdict.
+
+## Open issues
+- Unchanged: (1) PatchTST lr 1e-4 vs the 10-min tool cap (decision A/B in DIGEST) — now 9 cells waiting; (2) baseline
+  es.json val-list truncation (metadata fix decision).
+
+## Next
+- Chunk 11: seed 7, H = 336: tfps_gauss 336 (~9-16 min), tfps_zero + tfps_gauss_unit, dlinear grid, patchtst
+  lr 5e-3/1e-3/5e-4. After that only the 10 patchtst lr 1e-4 cells remain (blocked on the tool-cap decision), then the
+  extension trigger script / step (f).
+
+## Patches in force
+- Unchanged from step (c) part 2 (P1-P8, B1-B2; num_workers 0 via argv).

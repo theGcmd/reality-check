@@ -493,3 +493,36 @@
 
 ## Patches in force
 - Unchanged from step (c) part 2 (P1-P8, B1-B2; num_workers 0 via argv).
+
+## 2026-11-29 ~12:12-13:06 UTC — step (e) chunk 11: seed 7, H = 336
+- `frozen()` True before any scored call (clone unshallowed first); driver/wrapper/PREREG unchanged since the FREEZE commit
+  (git diff empty); provenance `rc_commit` ee03d96, `rc_dirty` true only from untracked `runs/`.
+- Finished (10 runs): **tfps_gauss 336/7** in 3 resumable segments (`--budget 540`; epochs 1-34, 35-66, 67-69; ~20 min):
+  early stop 69, released best epoch 49, pure-val-MSE best epoch 3, aux share at saved epoch 0.0009 (metrics.json
+  `aux_share_at_saved_epoch`). tfps_zero 336/7 (stop 22, ~7 min), tfps_gauss_unit 336/7 (stop 23, ~7 min), dlinear 336/7
+  lr 1e-4 / 5e-4 / 1e-3 / 5e-3 (all 4, ~2 min), patchtst 336/7 lr 5e-3 / 1e-3 / 5e-4.
+- **Agent error, no data effect:** the first patchtst 336/7 lr 5e-3 call was given a 290 s timeout (prior chunks used 590 s)
+  and was killed after 32 epochs. Its partial log moved to `aborted/patchtst_336_seed7_lr5e-3_agenttimeout290s_1255Z.log`
+  (test lines not read), run dir removed, run repeated from scratch with 590 s and finished (51 epochs). Same seed, same argv.
+- Recheck of the chunk-9 note (aux share 0.080 at 336/456): the stored `aux_share_at_saved_epoch` field gives, at H = 336,
+  seeds 2021 / 42 / 123 / 456 / 7 = 0.012 / 0.005 / 0.003 / 0.080 / 0.001 — same field, so not a method difference;
+  456 saved at released-best epoch 10 (earliest of the five). Descriptive only.
+- Checks on all 10: per-window file N = 2545 float32, every Vali Loss in train.log finite (counts dlinear 73/73/47/34,
+  patchtst 51/22/28 for lr 5e-3/1e-3/5e-4, tfps 69/22/23; baseline es.json still truncated at best epoch — known issue),
+  no .pth; runs/ = 14 MB.
+- Totals: **100 of 110 scored runs finished, 0 failed, 2 aborted (patchtst 192/2021 lr 1e-4 tool cap; patchtst 336/7 lr
+  5e-3 agent timeout, since re-run).** Every cell of S = {2021, 42, 123, 456, 7} × {192, 336} is complete except patchtst
+  lr 1e-4 (10 cells). No aggregation, no comparison between arms, no test number read, no verdict.
+
+## Open issues
+- (1) **Now the only thing between the battery and step (f):** PatchTST lr 1e-4 vs the 10-min tool cap (decision A/B in
+  DIGEST) — 10 cells waiting. (2) baseline es.json val-list truncation (metadata fix decision).
+
+## Next
+- No runnable (e) work remains without the decision. Next session cannot advance TFPS-1 under the frozen prereg unless
+  Gustav decides (A) or (B), or decides lr 1e-4 is dropped from the grid (that would be a prereg change after FREEZE and
+  must be his call, disclosed). Under the protocol the next session then moves to the next approved unblocked row (none:
+  DUST-1 BLOCKED, rows 3-4 PARKED) → idle.
+
+## Patches in force
+- Unchanged from step (c) part 2 (P1-P8, B1-B2; num_workers 0 via argv).

@@ -1,0 +1,728 @@
+Args in experiment:
+Namespace(random_seed=7, is_training=1, model_id='tfps_gauss_336_s7', model='PatchTST_MoE_cluster', data='ETTh1', root_path='/home/claude/reality-check/work/repos/ETDataset/ETT-small/', data_path='ETTh1.csv', features='M', target='OT', freq='h', checkpoints='/home/claude/reality-check/work/ckpt/tfps/tfps_gauss/336/seed7', seq_len=96, label_len=48, pred_len=336, fc_dropout=0.3, head_dropout=0.0, patch_len=16, stride=8, padding_patch='end', revin=1, affine=0, subtract_last=0, decomposition=0, kernel_size=25, individual=1, embed_type=0, enc_in=7, dec_in=7, c_out=7, d_model=16, n_heads=4, e_layers=3, d_layers=1, d_ff=128, moving_avg=25, factor=1, distil=True, dropout=0.3, embed='timeF', activation='gelu', output_attention=False, do_predict=False, T_num_expert=4, T_top_k=1, F_num_expert=4, F_top_k=1, eta=5, beta=0.1, alpha=1, gama=1, num_workers=0, itr=1, train_epochs=100, batch_size=128, patience=20, learning_rate=0.005, des='Exp', loss='mse', lradj='type3', pct_start=0.3, use_amp=False, use_gpu=False, gpu=7, use_multi_gpu=False, devices='0,1,2,3', test_flop=False)
+Use CPU
+patch_num_in, patch_num_out, patch_len 12 42 16
+>>>>>>>start training : tfps_gauss_336_s7_PatchTST_MoE_cluster_ETTh1_ftM_sl96_ll48_pl336_T_e4_T_topk1_F_e4_F_topk1_lr0.005_beta0.1_dm16_nh4_el3_dl1_df128_fc1_ebtimeF_dtTrue_Exp_0>>>>>>>>>>>>>>>>>>>>>>>>>>
+train 8209
+val 2545
+test 2545
+Model(
+  (revin_layer): RevIN()
+  (padding_patch_layer): ReplicationPad1d((0, 8))
+  (model_time): PatchTST_MoE_cluster_time(
+    (backbone): TSTiEncoder(
+      (W_P): Linear(in_features=16, out_features=16, bias=True)
+      (dropout): Dropout(p=0.3, inplace=False)
+      (encoder): TSTEncoder(
+        (layers): ModuleList(
+          (0-2): 3 x TSTEncoderLayer(
+            (self_attn): _MultiheadAttention(
+              (W_Q): Linear(in_features=16, out_features=16, bias=True)
+              (W_K): Linear(in_features=16, out_features=16, bias=True)
+              (W_V): Linear(in_features=16, out_features=16, bias=True)
+              (sdp_attn): _ScaledDotProductAttention(
+                (attn_dropout): Dropout(p=0.0, inplace=False)
+              )
+              (to_out): Sequential(
+                (0): Linear(in_features=16, out_features=16, bias=True)
+                (1): Dropout(p=0.3, inplace=False)
+              )
+            )
+            (dropout_attn): Dropout(p=0.3, inplace=False)
+            (norm_attn): Sequential(
+              (0): Transpose()
+              (1): BatchNorm1d(16, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+              (2): Transpose()
+            )
+            (ff): Sequential(
+              (0): Linear(in_features=16, out_features=128, bias=True)
+              (1): GELU(approximate='none')
+              (2): Dropout(p=0.3, inplace=False)
+              (3): Linear(in_features=128, out_features=16, bias=True)
+            )
+            (dropout_ffn): Dropout(p=0.3, inplace=False)
+            (norm_ffn): Sequential(
+              (0): Transpose()
+              (1): BatchNorm1d(16, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+              (2): Transpose()
+            )
+          )
+        )
+      )
+    )
+    (project): Linear(in_features=12, out_features=42, bias=True)
+    (cluster): EDESC()
+    (SaprseMoE): SparseMoE(
+      (router): NoisyTopkRouter_Cluster()
+      (experts): ModuleList(
+        (0-3): 4 x Expert(
+          (net): Sequential(
+            (0): Linear(in_features=112, out_features=448, bias=True)
+            (1): ReLU()
+            (2): Linear(in_features=448, out_features=112, bias=True)
+            (3): Dropout(p=0.1, inplace=False)
+          )
+        )
+      )
+    )
+    (head): Flatten_Head(
+      (linears): ModuleList(
+        (0-6): 7 x Linear(in_features=672, out_features=336, bias=True)
+      )
+      (dropouts): ModuleList(
+        (0-6): 7 x Dropout(p=0.0, inplace=False)
+      )
+      (flattens): ModuleList(
+        (0-6): 7 x Flatten(start_dim=-2, end_dim=-1)
+      )
+    )
+  )
+  (model_frequency): PatchTST_MoE_cluster_frequency(
+    (backbone): TSTiEncoder(
+      (W_P): Linear(in_features=16, out_features=16, bias=True)
+      (dropout): Dropout(p=0.3, inplace=False)
+      (encoder): TSTEncoder(
+        (layers): ModuleList(
+          (0-2): 3 x TSTEncoderLayer(
+            (self_FNet): _FNetBlock()
+            (dropout_attn): Dropout(p=0.3, inplace=False)
+            (norm_attn): LayerNorm((16,), eps=1e-05, elementwise_affine=True)
+            (ff): Sequential(
+              (0): Linear(in_features=16, out_features=128, bias=True)
+              (1): GELU(approximate='none')
+              (2): Dropout(p=0.3, inplace=False)
+              (3): Linear(in_features=128, out_features=16, bias=True)
+            )
+            (dropout_ffn): Dropout(p=0.3, inplace=False)
+            (norm_ffn): LayerNorm((16,), eps=1e-05, elementwise_affine=True)
+          )
+        )
+      )
+    )
+    (project): Linear(in_features=12, out_features=42, bias=True)
+    (cluster): EDESC()
+    (SaprseMoE): SparseMoE(
+      (router): NoisyTopkRouter_Cluster()
+      (experts): ModuleList(
+        (0-3): 4 x Expert(
+          (net): Sequential(
+            (0): Linear(in_features=112, out_features=448, bias=True)
+            (1): ReLU()
+            (2): Linear(in_features=448, out_features=112, bias=True)
+            (3): Dropout(p=0.1, inplace=False)
+          )
+        )
+      )
+    )
+    (head): Flatten_Head(
+      (linears): ModuleList(
+        (0-6): 7 x Linear(in_features=672, out_features=336, bias=True)
+      )
+      (dropouts): ModuleList(
+        (0-6): 7 x Dropout(p=0.0, inplace=False)
+      )
+      (flattens): ModuleList(
+        (0-6): 7 x Flatten(start_dim=-2, end_dim=-1)
+      )
+    )
+  )
+  (head): Flatten_Head(
+    (linears): ModuleList(
+      (0-6): 7 x Linear(in_features=1344, out_features=336, bias=True)
+    )
+    (dropouts): ModuleList(
+      (0-6): 7 x Dropout(p=0.0, inplace=False)
+    )
+    (flattens): ModuleList(
+      (0-6): 7 x Flatten(start_dim=-2, end_dim=-1)
+    )
+  )
+)
+[INFO] Register count_linear() for <class 'torch.nn.modules.linear.Linear'>.
+[INFO] Register zero_ops() for <class 'torch.nn.modules.dropout.Dropout'>.
+[INFO] Register zero_ops() for <class 'torch.nn.modules.container.Sequential'>.
+[INFO] Register count_normalization() for <class 'torch.nn.modules.batchnorm.BatchNorm1d'>.
+[INFO] Register zero_ops() for <class 'torch.nn.modules.activation.ReLU'>.
+[INFO] Register count_normalization() for <class 'torch.nn.modules.normalization.LayerNorm'>.
+FLOPs:  1809088512.0
+params:  4001460.0
+Epoch: 1 cost time: 13.752215147018433
+Epoch: 1, Steps: 64 | Train Loss: 4.9695369 Vali Loss: 5.7274623
+Validation loss decreased (inf --> 5.727462).  Saving model ...
+Updating learning rate to 0.005
+Epoch: 2 cost time: 13.564802408218384
+Epoch: 2, Steps: 64 | Train Loss: 3.8105493 Vali Loss: 3.8115241
+Validation loss decreased (5.727462 --> 3.811524).  Saving model ...
+Updating learning rate to 0.005
+Epoch: 3 cost time: 13.026774883270264
+Epoch: 3, Steps: 64 | Train Loss: 2.3433569 Vali Loss: 2.7962002
+Validation loss decreased (3.811524 --> 2.796200).  Saving model ...
+Updating learning rate to 0.005
+Epoch: 4 cost time: 12.50251054763794
+Epoch: 4, Steps: 64 | Train Loss: 1.5223348 Vali Loss: 2.2627529
+Validation loss decreased (2.796200 --> 2.262753).  Saving model ...
+Updating learning rate to 0.0045000000000000005
+Epoch: 5 cost time: 12.296903610229492
+Epoch: 5, Steps: 64 | Train Loss: 1.0668534 Vali Loss: 1.9905397
+Validation loss decreased (2.262753 --> 1.990540).  Saving model ...
+Updating learning rate to 0.004050000000000001
+Epoch: 6 cost time: 13.035356521606445
+Epoch: 6, Steps: 64 | Train Loss: 0.8145063 Vali Loss: 1.8747385
+Validation loss decreased (1.990540 --> 1.874738).  Saving model ...
+Updating learning rate to 0.0036450000000000007
+Epoch: 7 cost time: 12.576948881149292
+Epoch: 7, Steps: 64 | Train Loss: 0.6604409 Vali Loss: 1.7939984
+Validation loss decreased (1.874738 --> 1.793998).  Saving model ...
+Updating learning rate to 0.0032805
+Epoch: 8 cost time: 13.292237758636475
+Epoch: 8, Steps: 64 | Train Loss: 0.5564194 Vali Loss: 1.7251767
+Validation loss decreased (1.793998 --> 1.725177).  Saving model ...
+Updating learning rate to 0.0029524500000000006
+Epoch: 9 cost time: 13.70926308631897
+Epoch: 9, Steps: 64 | Train Loss: 0.4837416 Vali Loss: 1.6759717
+Validation loss decreased (1.725177 --> 1.675972).  Saving model ...
+Updating learning rate to 0.002657205
+Epoch: 10 cost time: 13.321309566497803
+Epoch: 10, Steps: 64 | Train Loss: 0.4281645 Vali Loss: 1.7208720
+EarlyStopping counter: 1 out of 20
+Updating learning rate to 0.0023914845000000003
+Epoch: 11 cost time: 13.885629177093506
+Epoch: 11, Steps: 64 | Train Loss: 0.3860875 Vali Loss: 1.6522460
+Validation loss decreased (1.675972 --> 1.652246).  Saving model ...
+Updating learning rate to 0.0021523360500000006
+Epoch: 12 cost time: 13.467535257339478
+Epoch: 12, Steps: 64 | Train Loss: 0.3513018 Vali Loss: 1.6568940
+EarlyStopping counter: 1 out of 20
+Updating learning rate to 0.0019371024450000004
+Epoch: 13 cost time: 13.406331062316895
+Epoch: 13, Steps: 64 | Train Loss: 0.3245555 Vali Loss: 1.6470293
+Validation loss decreased (1.652246 --> 1.647029).  Saving model ...
+Updating learning rate to 0.0017433922005000006
+Epoch: 14 cost time: 13.837900400161743
+Epoch: 14, Steps: 64 | Train Loss: 0.3041097 Vali Loss: 1.6290052
+Validation loss decreased (1.647029 --> 1.629005).  Saving model ...
+Updating learning rate to 0.0015690529804500003
+Epoch: 15 cost time: 13.187718629837036
+Epoch: 15, Steps: 64 | Train Loss: 0.2869725 Vali Loss: 1.6398657
+EarlyStopping counter: 1 out of 20
+Updating learning rate to 0.0014121476824050007
+Epoch: 16 cost time: 13.097198486328125
+Epoch: 16, Steps: 64 | Train Loss: 0.2732156 Vali Loss: 1.6094926
+Validation loss decreased (1.629005 --> 1.609493).  Saving model ...
+Updating learning rate to 0.0012709329141645004
+Epoch: 17 cost time: 14.019290208816528
+Epoch: 17, Steps: 64 | Train Loss: 0.2610230 Vali Loss: 1.6178301
+EarlyStopping counter: 1 out of 20
+Updating learning rate to 0.0011438396227480504
+Epoch: 18 cost time: 13.211920738220215
+Epoch: 18, Steps: 64 | Train Loss: 0.2510585 Vali Loss: 1.6007195
+Validation loss decreased (1.609493 --> 1.600719).  Saving model ...
+Updating learning rate to 0.0010294556604732454
+Epoch: 19 cost time: 13.308167934417725
+Epoch: 19, Steps: 64 | Train Loss: 0.2430128 Vali Loss: 1.5964252
+Validation loss decreased (1.600719 --> 1.596425).  Saving model ...
+Updating learning rate to 0.0009265100944259208
+Epoch: 20 cost time: 12.88780927658081
+Epoch: 20, Steps: 64 | Train Loss: 0.2355726 Vali Loss: 1.5927428
+Validation loss decreased (1.596425 --> 1.592743).  Saving model ...
+Updating learning rate to 0.0008338590849833288
+Epoch: 21 cost time: 13.004908561706543
+Epoch: 21, Steps: 64 | Train Loss: 0.2292787 Vali Loss: 1.5837388
+Validation loss decreased (1.592743 --> 1.583739).  Saving model ...
+Updating learning rate to 0.0007504731764849959
+Epoch: 22 cost time: 13.97189450263977
+Epoch: 22, Steps: 64 | Train Loss: 0.2243288 Vali Loss: 1.5906644
+EarlyStopping counter: 1 out of 20
+Updating learning rate to 0.0006754258588364964
+Epoch: 23 cost time: 12.673713207244873
+Epoch: 23, Steps: 64 | Train Loss: 0.2196969 Vali Loss: 1.6054913
+EarlyStopping counter: 2 out of 20
+Updating learning rate to 0.0006078832729528468
+Epoch: 24 cost time: 14.42570972442627
+Epoch: 24, Steps: 64 | Train Loss: 0.2157586 Vali Loss: 1.5688260
+Validation loss decreased (1.583739 --> 1.568826).  Saving model ...
+Updating learning rate to 0.0005470949456575622
+Epoch: 25 cost time: 14.211169719696045
+Epoch: 25, Steps: 64 | Train Loss: 0.2123109 Vali Loss: 1.5915492
+EarlyStopping counter: 1 out of 20
+Updating learning rate to 0.0004923854510918059
+Epoch: 26 cost time: 14.11361289024353
+Epoch: 26, Steps: 64 | Train Loss: 0.2094638 Vali Loss: 1.5985765
+EarlyStopping counter: 2 out of 20
+Updating learning rate to 0.00044314690598262535
+Epoch: 27 cost time: 13.899568319320679
+Epoch: 27, Steps: 64 | Train Loss: 0.2068630 Vali Loss: 1.5701890
+EarlyStopping counter: 3 out of 20
+Updating learning rate to 0.0003988322153843628
+Epoch: 28 cost time: 14.90755581855774
+Epoch: 28, Steps: 64 | Train Loss: 0.2044390 Vali Loss: 1.5904210
+EarlyStopping counter: 4 out of 20
+Updating learning rate to 0.0003589489938459265
+Epoch: 29 cost time: 14.62942123413086
+Epoch: 29, Steps: 64 | Train Loss: 0.2021966 Vali Loss: 1.5634579
+Validation loss decreased (1.568826 --> 1.563458).  Saving model ...
+Updating learning rate to 0.00032305409446133386
+Epoch: 30 cost time: 14.32973051071167
+Epoch: 30, Steps: 64 | Train Loss: 0.2005540 Vali Loss: 1.5800671
+EarlyStopping counter: 1 out of 20
+Updating learning rate to 0.0002907486850152005
+Epoch: 31 cost time: 14.625185251235962
+Epoch: 31, Steps: 64 | Train Loss: 0.1992033 Vali Loss: 1.5677559
+EarlyStopping counter: 2 out of 20
+Updating learning rate to 0.0002616738165136805
+Epoch: 32 cost time: 14.469238519668579
+Epoch: 32, Steps: 64 | Train Loss: 0.1973352 Vali Loss: 1.5736219
+EarlyStopping counter: 3 out of 20
+Updating learning rate to 0.00023550643486231244
+Epoch: 33 cost time: 14.809272527694702
+Epoch: 33, Steps: 64 | Train Loss: 0.1964724 Vali Loss: 1.5795655
+EarlyStopping counter: 4 out of 20
+Updating learning rate to 0.0002119557913760812
+Epoch: 34 cost time: 14.464064121246338
+Epoch: 34, Steps: 64 | Train Loss: 0.1956157 Vali Loss: 1.5709251
+EarlyStopping counter: 5 out of 20
+Updating learning rate to 0.00019076021223847308
+Args in experiment:
+Namespace(random_seed=7, is_training=1, model_id='tfps_gauss_336_s7', model='PatchTST_MoE_cluster', data='ETTh1', root_path='/home/claude/reality-check/work/repos/ETDataset/ETT-small/', data_path='ETTh1.csv', features='M', target='OT', freq='h', checkpoints='/home/claude/reality-check/work/ckpt/tfps/tfps_gauss/336/seed7', seq_len=96, label_len=48, pred_len=336, fc_dropout=0.3, head_dropout=0.0, patch_len=16, stride=8, padding_patch='end', revin=1, affine=0, subtract_last=0, decomposition=0, kernel_size=25, individual=1, embed_type=0, enc_in=7, dec_in=7, c_out=7, d_model=16, n_heads=4, e_layers=3, d_layers=1, d_ff=128, moving_avg=25, factor=1, distil=True, dropout=0.3, embed='timeF', activation='gelu', output_attention=False, do_predict=False, T_num_expert=4, T_top_k=1, F_num_expert=4, F_top_k=1, eta=5, beta=0.1, alpha=1, gama=1, num_workers=0, itr=1, train_epochs=100, batch_size=128, patience=20, learning_rate=0.005, des='Exp', loss='mse', lradj='type3', pct_start=0.3, use_amp=False, use_gpu=False, gpu=7, use_multi_gpu=False, devices='0,1,2,3', test_flop=False)
+Use CPU
+patch_num_in, patch_num_out, patch_len 12 42 16
+>>>>>>>start training : tfps_gauss_336_s7_PatchTST_MoE_cluster_ETTh1_ftM_sl96_ll48_pl336_T_e4_T_topk1_F_e4_F_topk1_lr0.005_beta0.1_dm16_nh4_el3_dl1_df128_fc1_ebtimeF_dtTrue_Exp_0>>>>>>>>>>>>>>>>>>>>>>>>>>
+train 8209
+val 2545
+test 2545
+Model(
+  (revin_layer): RevIN()
+  (padding_patch_layer): ReplicationPad1d((0, 8))
+  (model_time): PatchTST_MoE_cluster_time(
+    (backbone): TSTiEncoder(
+      (W_P): Linear(in_features=16, out_features=16, bias=True)
+      (dropout): Dropout(p=0.3, inplace=False)
+      (encoder): TSTEncoder(
+        (layers): ModuleList(
+          (0-2): 3 x TSTEncoderLayer(
+            (self_attn): _MultiheadAttention(
+              (W_Q): Linear(in_features=16, out_features=16, bias=True)
+              (W_K): Linear(in_features=16, out_features=16, bias=True)
+              (W_V): Linear(in_features=16, out_features=16, bias=True)
+              (sdp_attn): _ScaledDotProductAttention(
+                (attn_dropout): Dropout(p=0.0, inplace=False)
+              )
+              (to_out): Sequential(
+                (0): Linear(in_features=16, out_features=16, bias=True)
+                (1): Dropout(p=0.3, inplace=False)
+              )
+            )
+            (dropout_attn): Dropout(p=0.3, inplace=False)
+            (norm_attn): Sequential(
+              (0): Transpose()
+              (1): BatchNorm1d(16, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+              (2): Transpose()
+            )
+            (ff): Sequential(
+              (0): Linear(in_features=16, out_features=128, bias=True)
+              (1): GELU(approximate='none')
+              (2): Dropout(p=0.3, inplace=False)
+              (3): Linear(in_features=128, out_features=16, bias=True)
+            )
+            (dropout_ffn): Dropout(p=0.3, inplace=False)
+            (norm_ffn): Sequential(
+              (0): Transpose()
+              (1): BatchNorm1d(16, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+              (2): Transpose()
+            )
+          )
+        )
+      )
+    )
+    (project): Linear(in_features=12, out_features=42, bias=True)
+    (cluster): EDESC()
+    (SaprseMoE): SparseMoE(
+      (router): NoisyTopkRouter_Cluster()
+      (experts): ModuleList(
+        (0-3): 4 x Expert(
+          (net): Sequential(
+            (0): Linear(in_features=112, out_features=448, bias=True)
+            (1): ReLU()
+            (2): Linear(in_features=448, out_features=112, bias=True)
+            (3): Dropout(p=0.1, inplace=False)
+          )
+        )
+      )
+    )
+    (head): Flatten_Head(
+      (linears): ModuleList(
+        (0-6): 7 x Linear(in_features=672, out_features=336, bias=True)
+      )
+      (dropouts): ModuleList(
+        (0-6): 7 x Dropout(p=0.0, inplace=False)
+      )
+      (flattens): ModuleList(
+        (0-6): 7 x Flatten(start_dim=-2, end_dim=-1)
+      )
+    )
+  )
+  (model_frequency): PatchTST_MoE_cluster_frequency(
+    (backbone): TSTiEncoder(
+      (W_P): Linear(in_features=16, out_features=16, bias=True)
+      (dropout): Dropout(p=0.3, inplace=False)
+      (encoder): TSTEncoder(
+        (layers): ModuleList(
+          (0-2): 3 x TSTEncoderLayer(
+            (self_FNet): _FNetBlock()
+            (dropout_attn): Dropout(p=0.3, inplace=False)
+            (norm_attn): LayerNorm((16,), eps=1e-05, elementwise_affine=True)
+            (ff): Sequential(
+              (0): Linear(in_features=16, out_features=128, bias=True)
+              (1): GELU(approximate='none')
+              (2): Dropout(p=0.3, inplace=False)
+              (3): Linear(in_features=128, out_features=16, bias=True)
+            )
+            (dropout_ffn): Dropout(p=0.3, inplace=False)
+            (norm_ffn): LayerNorm((16,), eps=1e-05, elementwise_affine=True)
+          )
+        )
+      )
+    )
+    (project): Linear(in_features=12, out_features=42, bias=True)
+    (cluster): EDESC()
+    (SaprseMoE): SparseMoE(
+      (router): NoisyTopkRouter_Cluster()
+      (experts): ModuleList(
+        (0-3): 4 x Expert(
+          (net): Sequential(
+            (0): Linear(in_features=112, out_features=448, bias=True)
+            (1): ReLU()
+            (2): Linear(in_features=448, out_features=112, bias=True)
+            (3): Dropout(p=0.1, inplace=False)
+          )
+        )
+      )
+    )
+    (head): Flatten_Head(
+      (linears): ModuleList(
+        (0-6): 7 x Linear(in_features=672, out_features=336, bias=True)
+      )
+      (dropouts): ModuleList(
+        (0-6): 7 x Dropout(p=0.0, inplace=False)
+      )
+      (flattens): ModuleList(
+        (0-6): 7 x Flatten(start_dim=-2, end_dim=-1)
+      )
+    )
+  )
+  (head): Flatten_Head(
+    (linears): ModuleList(
+      (0-6): 7 x Linear(in_features=1344, out_features=336, bias=True)
+    )
+    (dropouts): ModuleList(
+      (0-6): 7 x Dropout(p=0.0, inplace=False)
+    )
+    (flattens): ModuleList(
+      (0-6): 7 x Flatten(start_dim=-2, end_dim=-1)
+    )
+  )
+)
+[INFO] Register count_linear() for <class 'torch.nn.modules.linear.Linear'>.
+[INFO] Register zero_ops() for <class 'torch.nn.modules.dropout.Dropout'>.
+[INFO] Register zero_ops() for <class 'torch.nn.modules.container.Sequential'>.
+[INFO] Register count_normalization() for <class 'torch.nn.modules.batchnorm.BatchNorm1d'>.
+[INFO] Register zero_ops() for <class 'torch.nn.modules.activation.ReLU'>.
+[INFO] Register count_normalization() for <class 'torch.nn.modules.normalization.LayerNorm'>.
+FLOPs:  1809088512.0
+params:  4001460.0
+[audit] resumed after epoch 34
+Epoch: 35 cost time: 13.364902019500732
+Epoch: 35, Steps: 64 | Train Loss: 0.1943493 Vali Loss: 1.5753054
+EarlyStopping counter: 6 out of 20
+Updating learning rate to 0.00017168419101462577
+Epoch: 36 cost time: 14.30192518234253
+Epoch: 36, Steps: 64 | Train Loss: 0.1939545 Vali Loss: 1.5684059
+EarlyStopping counter: 7 out of 20
+Updating learning rate to 0.00015451577191316317
+Epoch: 37 cost time: 14.202378511428833
+Epoch: 37, Steps: 64 | Train Loss: 0.1931746 Vali Loss: 1.5662526
+EarlyStopping counter: 8 out of 20
+Updating learning rate to 0.00013906419472184688
+Epoch: 38 cost time: 14.87557578086853
+Epoch: 38, Steps: 64 | Train Loss: 0.1924723 Vali Loss: 1.5683258
+EarlyStopping counter: 9 out of 20
+Updating learning rate to 0.0001251577752496622
+Epoch: 39 cost time: 14.689269781112671
+Epoch: 39, Steps: 64 | Train Loss: 0.1921465 Vali Loss: 1.5701659
+EarlyStopping counter: 10 out of 20
+Updating learning rate to 0.00011264199772469597
+Epoch: 40 cost time: 14.757864713668823
+Epoch: 40, Steps: 64 | Train Loss: 0.1910333 Vali Loss: 1.5623242
+Validation loss decreased (1.563458 --> 1.562324).  Saving model ...
+Updating learning rate to 0.00010137779795222638
+Epoch: 41 cost time: 14.689515113830566
+Epoch: 41, Steps: 64 | Train Loss: 0.1908718 Vali Loss: 1.5752355
+EarlyStopping counter: 1 out of 20
+Updating learning rate to 9.124001815700375e-05
+Epoch: 42 cost time: 14.924010992050171
+Epoch: 42, Steps: 64 | Train Loss: 0.1901768 Vali Loss: 1.5648762
+EarlyStopping counter: 2 out of 20
+Updating learning rate to 8.211601634130338e-05
+Epoch: 43 cost time: 15.12097430229187
+Epoch: 43, Steps: 64 | Train Loss: 0.1900172 Vali Loss: 1.5743697
+EarlyStopping counter: 3 out of 20
+Updating learning rate to 7.390441470717304e-05
+Epoch: 44 cost time: 14.941621541976929
+Epoch: 44, Steps: 64 | Train Loss: 0.1899897 Vali Loss: 1.5757349
+EarlyStopping counter: 4 out of 20
+Updating learning rate to 6.651397323645573e-05
+Epoch: 45 cost time: 14.60404896736145
+Epoch: 45, Steps: 64 | Train Loss: 0.1894969 Vali Loss: 1.5676143
+EarlyStopping counter: 5 out of 20
+Updating learning rate to 5.986257591281017e-05
+Epoch: 46 cost time: 14.438581466674805
+Epoch: 46, Steps: 64 | Train Loss: 0.1894179 Vali Loss: 1.5696559
+EarlyStopping counter: 6 out of 20
+Updating learning rate to 5.387631832152915e-05
+Epoch: 47 cost time: 14.663120031356812
+Epoch: 47, Steps: 64 | Train Loss: 0.1892936 Vali Loss: 1.5616212
+Validation loss decreased (1.562324 --> 1.561621).  Saving model ...
+Updating learning rate to 4.848868648937624e-05
+Epoch: 48 cost time: 14.20863151550293
+Epoch: 48, Steps: 64 | Train Loss: 0.1890024 Vali Loss: 1.5770901
+EarlyStopping counter: 1 out of 20
+Updating learning rate to 4.3639817840438614e-05
+Epoch: 49 cost time: 14.770886898040771
+Epoch: 49, Steps: 64 | Train Loss: 0.1889936 Vali Loss: 1.5581936
+Validation loss decreased (1.561621 --> 1.558194).  Saving model ...
+Updating learning rate to 3.9275836056394755e-05
+Epoch: 50 cost time: 14.743138313293457
+Epoch: 50, Steps: 64 | Train Loss: 0.1887418 Vali Loss: 1.5599690
+EarlyStopping counter: 1 out of 20
+Updating learning rate to 3.5348252450755275e-05
+Epoch: 51 cost time: 14.979440689086914
+Epoch: 51, Steps: 64 | Train Loss: 0.1885120 Vali Loss: 1.5649795
+EarlyStopping counter: 2 out of 20
+Updating learning rate to 3.181342720567975e-05
+Epoch: 52 cost time: 14.3311185836792
+Epoch: 52, Steps: 64 | Train Loss: 0.1883572 Vali Loss: 1.5725579
+EarlyStopping counter: 3 out of 20
+Updating learning rate to 2.8632084485111774e-05
+Epoch: 53 cost time: 13.780118465423584
+Epoch: 53, Steps: 64 | Train Loss: 0.1886760 Vali Loss: 1.5710026
+EarlyStopping counter: 4 out of 20
+Updating learning rate to 2.57688760366006e-05
+Epoch: 54 cost time: 14.76338505744934
+Epoch: 54, Steps: 64 | Train Loss: 0.1878627 Vali Loss: 1.5727072
+EarlyStopping counter: 5 out of 20
+Updating learning rate to 2.3191988432940543e-05
+Epoch: 55 cost time: 15.203979253768921
+Epoch: 55, Steps: 64 | Train Loss: 0.1881107 Vali Loss: 1.5716239
+EarlyStopping counter: 6 out of 20
+Updating learning rate to 2.0872789589646487e-05
+Epoch: 56 cost time: 13.959472417831421
+Epoch: 56, Steps: 64 | Train Loss: 0.1878912 Vali Loss: 1.5720554
+EarlyStopping counter: 7 out of 20
+Updating learning rate to 1.8785510630681836e-05
+Epoch: 57 cost time: 14.026648044586182
+Epoch: 57, Steps: 64 | Train Loss: 0.1880294 Vali Loss: 1.5699034
+EarlyStopping counter: 8 out of 20
+Updating learning rate to 1.6906959567613655e-05
+Epoch: 58 cost time: 14.353410959243774
+Epoch: 58, Steps: 64 | Train Loss: 0.1881235 Vali Loss: 1.5659170
+EarlyStopping counter: 9 out of 20
+Updating learning rate to 1.521626361085229e-05
+Epoch: 59 cost time: 13.8925302028656
+Epoch: 59, Steps: 64 | Train Loss: 0.1878548 Vali Loss: 1.5687179
+EarlyStopping counter: 10 out of 20
+Updating learning rate to 1.369463724976706e-05
+Epoch: 60 cost time: 13.656916618347168
+Epoch: 60, Steps: 64 | Train Loss: 0.1877725 Vali Loss: 1.5776588
+EarlyStopping counter: 11 out of 20
+Updating learning rate to 1.2325173524790357e-05
+Epoch: 61 cost time: 14.58190631866455
+Epoch: 61, Steps: 64 | Train Loss: 0.1877830 Vali Loss: 1.5725445
+EarlyStopping counter: 12 out of 20
+Updating learning rate to 1.109265617231132e-05
+Epoch: 62 cost time: 14.364380598068237
+Epoch: 62, Steps: 64 | Train Loss: 0.1881119 Vali Loss: 1.5737708
+EarlyStopping counter: 13 out of 20
+Updating learning rate to 9.983390555080188e-06
+Epoch: 63 cost time: 14.430724859237671
+Epoch: 63, Steps: 64 | Train Loss: 0.1879234 Vali Loss: 1.5671285
+EarlyStopping counter: 14 out of 20
+Updating learning rate to 8.98505149957217e-06
+Epoch: 64 cost time: 14.846772909164429
+Epoch: 64, Steps: 64 | Train Loss: 0.1877978 Vali Loss: 1.5723809
+EarlyStopping counter: 15 out of 20
+Updating learning rate to 8.086546349614953e-06
+Epoch: 65 cost time: 14.96946382522583
+Epoch: 65, Steps: 64 | Train Loss: 0.1877020 Vali Loss: 1.5714252
+EarlyStopping counter: 16 out of 20
+Updating learning rate to 7.2778917146534576e-06
+Epoch: 66 cost time: 15.028061389923096
+Epoch: 66, Steps: 64 | Train Loss: 0.1879669 Vali Loss: 1.5680283
+EarlyStopping counter: 17 out of 20
+Updating learning rate to 6.550102543188111e-06
+Args in experiment:
+Namespace(random_seed=7, is_training=1, model_id='tfps_gauss_336_s7', model='PatchTST_MoE_cluster', data='ETTh1', root_path='/home/claude/reality-check/work/repos/ETDataset/ETT-small/', data_path='ETTh1.csv', features='M', target='OT', freq='h', checkpoints='/home/claude/reality-check/work/ckpt/tfps/tfps_gauss/336/seed7', seq_len=96, label_len=48, pred_len=336, fc_dropout=0.3, head_dropout=0.0, patch_len=16, stride=8, padding_patch='end', revin=1, affine=0, subtract_last=0, decomposition=0, kernel_size=25, individual=1, embed_type=0, enc_in=7, dec_in=7, c_out=7, d_model=16, n_heads=4, e_layers=3, d_layers=1, d_ff=128, moving_avg=25, factor=1, distil=True, dropout=0.3, embed='timeF', activation='gelu', output_attention=False, do_predict=False, T_num_expert=4, T_top_k=1, F_num_expert=4, F_top_k=1, eta=5, beta=0.1, alpha=1, gama=1, num_workers=0, itr=1, train_epochs=100, batch_size=128, patience=20, learning_rate=0.005, des='Exp', loss='mse', lradj='type3', pct_start=0.3, use_amp=False, use_gpu=False, gpu=7, use_multi_gpu=False, devices='0,1,2,3', test_flop=False)
+Use CPU
+patch_num_in, patch_num_out, patch_len 12 42 16
+>>>>>>>start training : tfps_gauss_336_s7_PatchTST_MoE_cluster_ETTh1_ftM_sl96_ll48_pl336_T_e4_T_topk1_F_e4_F_topk1_lr0.005_beta0.1_dm16_nh4_el3_dl1_df128_fc1_ebtimeF_dtTrue_Exp_0>>>>>>>>>>>>>>>>>>>>>>>>>>
+train 8209
+val 2545
+test 2545
+Model(
+  (revin_layer): RevIN()
+  (padding_patch_layer): ReplicationPad1d((0, 8))
+  (model_time): PatchTST_MoE_cluster_time(
+    (backbone): TSTiEncoder(
+      (W_P): Linear(in_features=16, out_features=16, bias=True)
+      (dropout): Dropout(p=0.3, inplace=False)
+      (encoder): TSTEncoder(
+        (layers): ModuleList(
+          (0-2): 3 x TSTEncoderLayer(
+            (self_attn): _MultiheadAttention(
+              (W_Q): Linear(in_features=16, out_features=16, bias=True)
+              (W_K): Linear(in_features=16, out_features=16, bias=True)
+              (W_V): Linear(in_features=16, out_features=16, bias=True)
+              (sdp_attn): _ScaledDotProductAttention(
+                (attn_dropout): Dropout(p=0.0, inplace=False)
+              )
+              (to_out): Sequential(
+                (0): Linear(in_features=16, out_features=16, bias=True)
+                (1): Dropout(p=0.3, inplace=False)
+              )
+            )
+            (dropout_attn): Dropout(p=0.3, inplace=False)
+            (norm_attn): Sequential(
+              (0): Transpose()
+              (1): BatchNorm1d(16, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+              (2): Transpose()
+            )
+            (ff): Sequential(
+              (0): Linear(in_features=16, out_features=128, bias=True)
+              (1): GELU(approximate='none')
+              (2): Dropout(p=0.3, inplace=False)
+              (3): Linear(in_features=128, out_features=16, bias=True)
+            )
+            (dropout_ffn): Dropout(p=0.3, inplace=False)
+            (norm_ffn): Sequential(
+              (0): Transpose()
+              (1): BatchNorm1d(16, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+              (2): Transpose()
+            )
+          )
+        )
+      )
+    )
+    (project): Linear(in_features=12, out_features=42, bias=True)
+    (cluster): EDESC()
+    (SaprseMoE): SparseMoE(
+      (router): NoisyTopkRouter_Cluster()
+      (experts): ModuleList(
+        (0-3): 4 x Expert(
+          (net): Sequential(
+            (0): Linear(in_features=112, out_features=448, bias=True)
+            (1): ReLU()
+            (2): Linear(in_features=448, out_features=112, bias=True)
+            (3): Dropout(p=0.1, inplace=False)
+          )
+        )
+      )
+    )
+    (head): Flatten_Head(
+      (linears): ModuleList(
+        (0-6): 7 x Linear(in_features=672, out_features=336, bias=True)
+      )
+      (dropouts): ModuleList(
+        (0-6): 7 x Dropout(p=0.0, inplace=False)
+      )
+      (flattens): ModuleList(
+        (0-6): 7 x Flatten(start_dim=-2, end_dim=-1)
+      )
+    )
+  )
+  (model_frequency): PatchTST_MoE_cluster_frequency(
+    (backbone): TSTiEncoder(
+      (W_P): Linear(in_features=16, out_features=16, bias=True)
+      (dropout): Dropout(p=0.3, inplace=False)
+      (encoder): TSTEncoder(
+        (layers): ModuleList(
+          (0-2): 3 x TSTEncoderLayer(
+            (self_FNet): _FNetBlock()
+            (dropout_attn): Dropout(p=0.3, inplace=False)
+            (norm_attn): LayerNorm((16,), eps=1e-05, elementwise_affine=True)
+            (ff): Sequential(
+              (0): Linear(in_features=16, out_features=128, bias=True)
+              (1): GELU(approximate='none')
+              (2): Dropout(p=0.3, inplace=False)
+              (3): Linear(in_features=128, out_features=16, bias=True)
+            )
+            (dropout_ffn): Dropout(p=0.3, inplace=False)
+            (norm_ffn): LayerNorm((16,), eps=1e-05, elementwise_affine=True)
+          )
+        )
+      )
+    )
+    (project): Linear(in_features=12, out_features=42, bias=True)
+    (cluster): EDESC()
+    (SaprseMoE): SparseMoE(
+      (router): NoisyTopkRouter_Cluster()
+      (experts): ModuleList(
+        (0-3): 4 x Expert(
+          (net): Sequential(
+            (0): Linear(in_features=112, out_features=448, bias=True)
+            (1): ReLU()
+            (2): Linear(in_features=448, out_features=112, bias=True)
+            (3): Dropout(p=0.1, inplace=False)
+          )
+        )
+      )
+    )
+    (head): Flatten_Head(
+      (linears): ModuleList(
+        (0-6): 7 x Linear(in_features=672, out_features=336, bias=True)
+      )
+      (dropouts): ModuleList(
+        (0-6): 7 x Dropout(p=0.0, inplace=False)
+      )
+      (flattens): ModuleList(
+        (0-6): 7 x Flatten(start_dim=-2, end_dim=-1)
+      )
+    )
+  )
+  (head): Flatten_Head(
+    (linears): ModuleList(
+      (0-6): 7 x Linear(in_features=1344, out_features=336, bias=True)
+    )
+    (dropouts): ModuleList(
+      (0-6): 7 x Dropout(p=0.0, inplace=False)
+    )
+    (flattens): ModuleList(
+      (0-6): 7 x Flatten(start_dim=-2, end_dim=-1)
+    )
+  )
+)
+[INFO] Register count_linear() for <class 'torch.nn.modules.linear.Linear'>.
+[INFO] Register zero_ops() for <class 'torch.nn.modules.dropout.Dropout'>.
+[INFO] Register zero_ops() for <class 'torch.nn.modules.container.Sequential'>.
+[INFO] Register count_normalization() for <class 'torch.nn.modules.batchnorm.BatchNorm1d'>.
+[INFO] Register zero_ops() for <class 'torch.nn.modules.activation.ReLU'>.
+[INFO] Register count_normalization() for <class 'torch.nn.modules.normalization.LayerNorm'>.
+FLOPs:  1809088512.0
+params:  4001460.0
+[audit] resumed after epoch 66
+Epoch: 67 cost time: 14.840969324111938
+Epoch: 67, Steps: 64 | Train Loss: 0.1878144 Vali Loss: 1.5653815
+EarlyStopping counter: 18 out of 20
+Updating learning rate to 5.895092288869301e-06
+Epoch: 68 cost time: 14.990887641906738
+Epoch: 68, Steps: 64 | Train Loss: 0.1876891 Vali Loss: 1.5668932
+EarlyStopping counter: 19 out of 20
+Updating learning rate to 5.30558305998237e-06
+Epoch: 69 cost time: 14.585446834564209
+Epoch: 69, Steps: 64 | Train Loss: 0.1878031 Vali Loss: 1.5754462
+EarlyStopping counter: 20 out of 20
+Early stopping
+>>>>>>>testing : tfps_gauss_336_s7_PatchTST_MoE_cluster_ETTh1_ftM_sl96_ll48_pl336_T_e4_T_topk1_F_e4_F_topk1_lr0.005_beta0.1_dm16_nh4_el3_dl1_df128_fc1_ebtimeF_dtTrue_Exp_0<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+test 2545
+模型总参数数量: 7192724
+mse:0.7935640811920166, mae:0.5826751589775085, rse:0.8515644669532776, Average Inference Time:0.0745218929491545, total_params:7192724
+test 2545
+test 2545

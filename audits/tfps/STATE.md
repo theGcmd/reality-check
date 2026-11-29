@@ -438,3 +438,31 @@
 
 ## Patches in force
 - Unchanged from step (c) part 2 (P1-P8, B1-B2; num_workers 0 via argv).
+
+## 2026-11-29 ~06:12-06:56 UTC — step (e) chunk 9: seed 456, H = 336
+- `frozen()` True before any scored call (clone unshallowed first); driver/wrapper/PREREG unchanged since the FREEZE commit
+  (git diff empty); provenance `rc_commit` 3f26388, `rc_dirty` true only from untracked `runs/`.
+- Finished (10 runs): **tfps_gauss 336/456** in ONE segment (`--budget 540`; early stop at epoch 30, ~9 min): released best
+  epoch 10, pure-val-MSE best epoch 3, aux share of val loss at the saved epoch 0.080 (computed this session as
+  (val_loss − val_mse)/val_loss at the released-best epoch from epochs.json; earlier seeds at 336 gave 0.003-0.012 — may
+  differ in method, recheck in step f), D Frobenius norm ~110.6 → ~11.5 (time and freq routers). tfps_zero 336/456 (stop 22),
+  tfps_gauss_unit 336/456 (stop 22), dlinear 336/456 lr 1e-4 / 5e-4 / 1e-3 / 5e-3 (all 4, ~1 min total), patchtst 336/456
+  lr 5e-3 / 1e-3 / 5e-4 (~3-4 min each).
+- Checks on all 10: per-window file N = 2545 float32, every Vali Loss in train.log finite (counts dlinear 70/53/37/40,
+  patchtst 44/26/26 for lr 5e-3/1e-3/5e-4, tfps 30/22/22; baseline es.json still truncated at best epoch — known issue),
+  no .pth; runs/ = 11 MB.
+- Not run: patchtst 336/456 lr 1e-4 (tool-cap decision pending).
+- Totals: **80 of 110 scored runs finished, 0 failed, 1 aborted (patchtst 192/2021 lr 1e-4).** Seeds 2021, 42, 123, 456
+  complete except patchtst lr 1e-4 (8 cells waiting). No aggregation, no comparison between arms, no test number read,
+  no verdict.
+
+## Open issues
+- Unchanged: (1) PatchTST lr 1e-4 vs the 10-min tool cap (decision A/B in DIGEST) — now 8 cells waiting; (2) baseline
+  es.json val-list truncation (metadata fix decision).
+
+## Next
+- Chunk 10: seed 7, H = 192: tfps_gauss 192 first (~22-25 min, 3 segments), then tfps_zero +
+  tfps_gauss_unit, dlinear grid, patchtst lr 5e-3/1e-3/5e-4 as time allows.
+
+## Patches in force
+- Unchanged from step (c) part 2 (P1-P8, B1-B2; num_workers 0 via argv).

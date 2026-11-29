@@ -1,0 +1,4 @@
+{
+ "stop_epoch": 30,
+ "early_stop": true
+}

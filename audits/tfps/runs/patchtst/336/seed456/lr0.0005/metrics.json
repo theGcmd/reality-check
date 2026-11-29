@@ -1,0 +1,25 @@
+{
+ "lr": 0.0005,
+ "val_loss_min_repr": "1.2856696844100952",
+ "best_epoch": 6,
+ "stop_epoch": 6,
+ "val_losses": [
+  "1.7289255857467651",
+  "1.3317426443099976",
+  "1.2963470220565796",
+  "1.2924693822860718",
+  "1.292486548423767",
+  "1.2856696844100952"
+ ],
+ "val_finite": true,
+ "n_windows": 2545,
+ "score_mse": 0.48266079163734776,
+ "score_mae": 0.45223125511526285,
+ "released_loader_score_mse": 0.47757378283537466,
+ "released_loader_rows": 2432,
+ "released_test_printed": {
+  "mae": 0.4472164511680603,
+  "mse": 0.4775737524032593
+ },
+ "checkpoint_sha256": "552fa3f809f4f7ca5318a84b1e2c5579a51d0d46dc0b7e541c40c36b293cd990"
+}

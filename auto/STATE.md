@@ -1,3 +1,3 @@
 # Reality Check — loop state
 
-lock: none
+lock: 2026-12-03T18:12Z
